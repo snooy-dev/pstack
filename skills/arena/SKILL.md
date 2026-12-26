@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
+For each runner and cross-judge, handle `cli:` entries with [External harnesses](../poteto-mode/references/external-harnesses.md) from **poteto-mode** before native model mapping or fallback. Launch external runners alongside native ones in Phase B. Check the underlying model vendor for Phase C and enforce read-only access.
+
 ## Phase A: Frame
 
 Every candidate gets the same prompt, so the prompt is the contract.

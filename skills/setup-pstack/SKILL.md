@@ -13,6 +13,14 @@ Write pstack's model settings, one model per role:
 
 "The settings file" below means the file for your harness. In Claude Code, if that file is missing, read `~/.agents/pstack-models.md` instead, where older versions of this skill wrote it.
 
+## External models in any harness
+
+For each role or panel entry, handle `cli:<harness>:<model> [effort]` before applying native rules. Read [External harnesses](../poteto-mode/references/external-harnesses.md) in the installed **poteto-mode** skill for syntax and execution. All native model mappings, migrations, validation and fallback rules below apply only to unprefixed entries.
+
+- **Detect (step 1).** Check the PATH for the other official CLIs (`agy`, `codex`, `claude`). Use `agy models` for Antigravity. For Codex and Claude use the installed CLI's model list or picker when available. If you cannot enumerate models, offer the installed CLI and ask for confirmed IDs and supported efforts only if selected. Do not launch a paid task to probe access.
+- **Choose (steps 2–4).** Offer confirmed external choices alongside native ones, labeled by CLI, model and effort. Explain that the selected CLI receives the task and uses its own account. Only use an external route by explicit choice. Preserve its CLI, exact ID and list position on reruns. Apply the role budget using the highest supported effort at or below the target, omitting effort for models without that control. If no level fits or a route is unavailable, ask for a choice before overwriting. Validate against that CLI's detected set.
+- **Write (step 5).** Keep the full prefixed value, e.g. `cli:claude:sonnet high`. If any are present, include the comment `# cli: entries run via poteto-mode/references/external-harnesses.md. Never pass them to the native model tool.`
+
 ## Model values outside Cursor
 
 pstack's defaults are Cursor slugs, such as `claude-opus-5-5-high-fast`. A slug packs the model family, version, effort, and speed into one name. Other harnesses name models their own way. So outside Cursor, write each real value in the form your subagent tool takes. Map every slug this skill names, the step 5 defaults included, with these rules:

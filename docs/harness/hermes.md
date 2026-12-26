@@ -50,6 +50,8 @@ Four Hermes limits change what a fan-out means, so read them before `swarm`, `ar
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`, the path pstack already uses for other harnesses. Hermes does not load it into the session, so read it when a skill needs a role's model. |
 | A role value `<model> <effort>` | A Hermes model id, such as `claude-opus-5-5[1m]`, or `inherit-parent` when no route is configured. |
 
+Handle `cli:` entries per [External harnesses](../../skills/poteto-mode/references/external-harnesses.md). The model mappings and detection overrides here apply only to native entries.
+
 ## setup-pstack
 
 Follow its steps with these changes:

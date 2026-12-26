@@ -39,6 +39,15 @@ npx skills add backnotprop/pstack
 
 The CLI shows every skill in a list you can search. Select the skills you want, then select your agents.
 
+To install this fork as a Codex plugin, add its [marketplace](.agents/plugins/marketplace.json) and install pstack:
+
+```bash
+codex plugin marketplace add snooy-dev/pstack
+codex plugin add pstack@snooy-dev
+```
+
+For a local checkout, run `codex plugin marketplace add .` from the repository root in place of the first command.
+
 In Antigravity, you can also install pstack as a plugin. Then you type skills as `/pstack:<name>`:
 
 ```bash
@@ -54,6 +63,17 @@ hermes skills install backnotprop/pstack/<name>
 ```
 
 The [Hermes adapter](./docs/harness/hermes.md) maps pstack's Cursor names to Hermes's tools, models and paths.
+
+## External models
+
+In [`/setup-pstack`](./skills/setup-pstack/SKILL.md), choose an installed CLI for any role or panel seat. For example, in Codex, select Antigravity for bug fixes and keep a native runner alongside it in Arena. Replace `<model-id>` with an ID from `agy models`.
+
+```text
+bug-fix: cli:agy:<model-id>
+arena runners: inherit-parent, cli:agy:<model-id>
+```
+
+The main harness sends the task to the selected CLI and checks its response and work. Sign in directly with that CLI first. Existing choices stay local to the main harness unless you select an external route. See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for Codex, Claude Code and Antigravity commands and usage terms.
 
 ## Skills
 
