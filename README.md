@@ -1,6 +1,6 @@
 # pstack
 
-pstack is a collection of agent Skills for investigating bugs, implementing changes, reviewing code, and verifying results. Run a skill directly or use `/poteto-mode` to select a playbook and coordinate multiple agents.
+pstack is a collection of agent skills for investigating bugs, implementing changes, reviewing code, and verifying results. Run a skill directly or use `/poteto-mode` to select a playbook and coordinate multiple agents.
 
 ## Install
 
