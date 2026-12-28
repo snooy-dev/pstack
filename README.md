@@ -9,13 +9,13 @@ pstack is a collection of [Agent Skills](https://agentskills.io) for investigati
 To install this fork from the [Snooy Dev marketplace](./.agents/plugins/marketplace.json), run the following commands in the Codex CLI.
 
 ```bash
-codex plugin marketplace add snooy-dev/pstack --ref work
+codex plugin marketplace add snooy-dev/pstack
 codex plugin add pstack@snooy-dev
 ```
 
 For a local checkout, run `codex plugin marketplace add .` from the repository root in place of the first command.
 
-For a workspace installation, an admin can open **Admin → Plugins → Add → Import marketplace**, enter `https://github.com/snooy-dev/pstack` as the source, leave **Path** empty, and set **Branch** to `work`.
+For a workspace installation, an admin can open **Admin → Plugins → Add → Import marketplace**, enter `https://github.com/snooy-dev/pstack` as the source, and leave **Path** and **Branch** empty to use the repository root on the default branch (`main`).
 
 In Codex, invoke a skill explicitly with `$` followed by its name, such as `$tdd` or `$poteto-mode`. The examples below use Cursor's slash commands.
 
