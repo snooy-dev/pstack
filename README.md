@@ -1,12 +1,10 @@
 # pstack
 
-pstack is a collection of [Agent Skills](https://agentskills.io) for investigating bugs, implementing changes, reviewing code, and verifying results. Run a skill directly or use `/poteto-mode` to select a playbook and coordinate multiple agents.
+pstack is a collection of agent Skills for investigating bugs, implementing changes, reviewing code, and verifying results. Run a skill directly or use `/poteto-mode` to select a playbook and coordinate multiple agents.
 
-## Installation
+## Install
 
 ### Codex
-
-To install this fork from the [PStack marketplace](./.agents/plugins/marketplace.json), run the following commands in the Codex CLI.
 
 ```bash
 codex plugin marketplace add snooy-dev/pstack
