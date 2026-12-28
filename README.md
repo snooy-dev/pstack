@@ -6,11 +6,11 @@ pstack is a collection of [Agent Skills](https://agentskills.io) for investigati
 
 ### Codex
 
-To install this fork from the [Snooy Dev marketplace](./.agents/plugins/marketplace.json), run the following commands in the Codex CLI.
+To install this fork from the [PStack marketplace](./.agents/plugins/marketplace.json), run the following commands in the Codex CLI.
 
 ```bash
 codex plugin marketplace add snooy-dev/pstack
-codex plugin add pstack@snooy-dev
+codex plugin add pstack@pstack
 ```
 
 For a local checkout, run `codex plugin marketplace add .` from the repository root in place of the first command.

@@ -1,7 +1,7 @@
 {
-  "name": "snooy-dev",
+  "name": "pstack",
   "interface": {
-    "displayName": "Snooy Dev"
+    "displayName": "PStack"
   },
   "plugins": [
     {
