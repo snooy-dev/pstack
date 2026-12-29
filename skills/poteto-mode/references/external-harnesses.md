@@ -5,15 +5,25 @@ A role or panel entry of `cli:<harness>:<model> [effort]` delegates one complete
 ## Before dispatch
 
 - Keep the selected CLI and model. Apply the calling skill's effort adjustment only at supported levels, capped at `xhigh`. Keep panel efforts fixed. When effort is unset, remove the entire `--effort` pair or the Codex `-c` pair. For family and cross-judge checks use the underlying model's developer, e.g. Claude on agy is Anthropic. Skip a judge whose vendor you cannot establish.
-- Run in the assigned local worktree or workspace, with separate outputs for parallel writers. Respect the caller's permissions and data-sharing limits. Use a read-only sandbox for judges and other read-only roles. If the environment cannot enforce the required access, report the role blocked. Never bypass approvals or change permission settings.
+- Run in the assigned local worktree or workspace, with separate outputs for parallel writers. Respect the caller's permissions and data-sharing limits. Use a read-only sandbox for judges and other read-only roles. If the environment cannot enforce the required access, report the role blocked. Never bypass approvals or edit persistent permission settings.
 - Give the CLI the same self-contained brief as the native worker, including accessible paths, scope, required checks, output location and report format. Preserve the worker.md kickoff and poteto-mode instructions for poteto-agent tasks. Explicitly tell it to do the work itself, without further delegation or external harness calls. A worker receiving that instruction must ignore delegation rules, including any loaded model settings.
+
+## Prepare an agy assignment
+
+Use the [bundled runner](../scripts/run-agy.py) for every `cli:agy:` entry. Set `mode_dir` to the installed poteto-mode folder and `worktree` to the absolute path of this worker’s assigned project or worktree. Use absolute paths in the kickoff. Do not rely on the caller’s current directory.
+
+Build `agy_args` as a Bash array, initially `agy_args=()`. Before dispatch:
+
+- Identify the skills the brief and playbook require, including referenced principle skills. Append `--skill NAME` per sibling or `--skill /absolute/path/to/skill` for separate installations. Include transitive dependencies. Use only trusted skill folders. Never add the entire shared skills directory. If a required skill is missing, stop and report it.
+- Default to read-only for judges, reviews and investigations. For explicitly authorized edits add `--write` and, for each required file deliverable, `--expect relative/path`. Keep outputs in the assigned worktree. Pass shared inputs in the brief or place authorized copies in that worktree.
+- Append `--effort "$effort"` only when configured. Run the same arguments with `--check` before the first use in a workspace. This local check cannot establish authentication, sandbox availability or effective runtime permissions. If an enforced read-only sandbox is required, verify it independently before dispatch.
 
 ## Run and collect
 
 Use the user's installed, unmodified CLI and its own authentication. Pass arguments as data, never evaluate settings or prompts as shell code. These shell examples use variables already populated with the validated model, effort, brief and Codex sandbox (`read-only` or, for authorized edits, `workspace-write`).
 
-```sh
-agy --model "$model" --effort "$effort" -p "$brief"
+```bash
+printf '%s' "$brief" | python3 "$mode_dir/scripts/run-agy.py" --project "$worktree" --model "$model" "${agy_args[@]}"
 printf '%s' "$brief" | codex exec --sandbox "$sandbox" --model "$model" -c "model_reasoning_effort=\"$effort\"" -
 printf '%s' "$brief" | claude -p --model "$model" --effort "$effort"
 ```

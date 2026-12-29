@@ -80,6 +80,8 @@ arena runners: <native-model-id> high, cli:agy:<model-id>
 
 In Codex, choose a native model ID and supported effort from the subagent catalog during `$setup-pstack`. Each native worker receives an explicit model and reasoning effort. If the host disallows model overrides, pstack skips the spawn.
 
+For Antigravity, [check the workspace and skill paths](./docs/harness/antigravity.md#calling-agy-from-another-agent) before the first external run.
+
 The main harness sends the task to the selected CLI and checks its response and work. Sign in directly with that CLI first. Existing choices stay local to the main harness unless you select an external route. See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for Codex, Claude Code and Antigravity commands and usage terms.
 
 ## Skill dependencies

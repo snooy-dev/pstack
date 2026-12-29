@@ -7,6 +7,32 @@ Install pstack as a plugin or as standalone skills:
 - Plugin install. Run `agy plugin install https://github.com/backnotprop/pstack`, or place the repo in `.agents/plugins/` for a workspace or `~/.gemini/config/plugins/` for a global install. Antigravity loads the root `plugin.json` directly. It registers the bundled skills and the `comment-sicko` agent. Spawn `poteto-agent` as Subagent fields below says. Type plugin skills as `/pstack:<name>`.
 - Standalone skill install. Run `npx skills add backnotprop/pstack` to install skills into `.agents/skills/` or `~/.gemini/config/skills/`. Type standalone skills as `/<name>`. Antigravity has a built-in `/swarm` command. Plugin installs avoid that collision with `/pstack:swarm`. On a standalone install, read `<pstack>/skills/swarm/SKILL.md` directly if the built-in `/swarm` takes precedence.
 
+## Calling agy from another agent
+
+For an external `cli:agy:` role, use [run-agy.py](../../skills/poteto-mode/scripts/run-agy.py) with Python 3.9+ and a signed-in Antigravity CLI. This is separate from Antigravity's native subagent tool. From a full checkout, for example:
+
+```bash
+runner="$PSTACK_ROOT/skills/poteto-mode/scripts/run-agy.py"
+python3 "$runner" --project "$WORKTREE" --skill arena --check
+printf '%s' "$BRIEF" | python3 "$runner" --project "$WORKTREE" --skill arena --model "$MODEL"
+```
+
+The runner starts agy in the assigned directory. If omitted, the directory defaults to the current Git worktree root, then the current directory. Use an explicit path in parallel runs. The runner resolves symlinks and grants read access to the plugin's skills, agents and docs. Standalone installs start with poteto-mode. Pass each required dependency via `--skill arena` or `--skill /absolute/path/to/arena`, including indirect dependencies. The runner adds their resolved paths to the brief. A missing declared dependency stops the call.
+
+Read-only runs deny file writes, terminal commands and MCP calls. For authorized edits, add `--write` and optionally repeat `--expect path/to/output` for files that must be created or updated in the project. Verify content independently. Existing CLI ask and deny rules still apply. The private temporary settings file is removed after the run. No folder is marked trusted and no global rules are edited.
+
+The runner requests [terminal sandboxing](https://antigravity.google/docs/cli/sandbox/). Some hosts ignore this flag. Session rules cannot grant access denied by an outer sandbox or guarantee OS-level isolation. Check the host sandbox separately for sensitive tasks. CLI [permissions](https://antigravity.google/docs/permissions/) are separate from App workspace trust. For a blocked action, check stderr, the resolved paths and existing CLI rules. Avoid global wildcards or permission bypass flags.
+
+### Verification
+
+Run `python3 -B -m unittest discover -s tests -v` from the repository root. The default tests use a local mock executable to inspect arguments and exercise failure handling. They cannot verify Antigravity permissions.
+
+To opt into **one real model call** with the installed, signed-in Google CLI, run the following from the repository root. This may consume quota. The test checks that the response contains three random values stored only in a temporary project, worker instructions and sibling skill.
+
+```bash
+PSTACK_LIVE_AGY_MODEL="$MODEL" python3 -B -m unittest discover -s tests -p test_run_agy.py -k InstalledAgyTests -v
+```
+
 ## Tools
 
 | Cursor | Antigravity |
@@ -48,7 +74,7 @@ Install pstack as a plugin or as standalone skills:
 | Fast or lightweight sweeps, such as transcript slicing | `Model: "flash"` or `Model: "flash_lite"`. |
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`. Read it at task start if it exists. Map each listed model to an Antigravity tier with the rows above. |
 
-For review panels (`arena` and `interrogate`), `invoke_subagent` picks tiers rather than specific vendor slugs. Panel runs give independent perspectives, but they do not guarantee distinct model vendors or a cross-vendor judge. State that limitation and skip vendor-dependent cross-judging unless distinct models ran. Run `agy models` to list exact account model slugs. In headless CLI runs, pass a slug with `agy -p --model <slug> --effort <level>`. An explicit `/swarm` session supports per-worker `model` pinning through the `swarm` tool. Call `swarm` only when the user invoked `/swarm` or a swarm is active.
+For review panels (`arena` and `interrogate`), `invoke_subagent` picks tiers rather than specific vendor slugs. Panel runs give independent perspectives, but they do not guarantee distinct model vendors or a cross-vendor judge. State that limitation and skip vendor-dependent cross-judging unless distinct models ran. Run `agy models` to list exact account model slugs. For external headless runs, pass `--model <slug>` and the optional `--effort <level>` to the runner above. An explicit `/swarm` session supports per-worker `model` pinning through the `swarm` tool. Call `swarm` only when the user invoked `/swarm` or a swarm is active.
 
 Handle `cli:` entries per [External harnesses](../../skills/poteto-mode/references/external-harnesses.md). The model mappings and detection overrides here apply only to native entries.
 
