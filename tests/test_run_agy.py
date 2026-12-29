@@ -18,10 +18,10 @@ import json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
 if args == ["--help"]:
-    print("--sandbox --model --effort --settings --print --output-format")
+    print("--sandbox --model --effort --settings --print --output-format --add-dir")
     sys.exit()
 path = Path(args[args.index("--settings") + 1])
-assert path.parent.stat().st_mode & 0o077 == 0
+assert os.name == "nt" or path.parent.stat().st_mode & 0o077 == 0
 record = dict(args=args, cwd=os.getcwd(), settings=json.loads(path.read_text()), path=str(path))
 Path(os.environ["RECORD"]).write_text(json.dumps(record))
 if os.getenv("CREATE_ARTIFACT"):
@@ -45,11 +45,24 @@ class MockAgyTests(unittest.TestCase):
         self.fake = self.home / "agy"
         self.fake.write_text(FAKE)
         self.fake.chmod(0o700)
-        self.env = dict(os.environ, HOME=str(self.home), RECORD=str(self.record),
+        self.env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), RECORD=str(self.record),
                         PATH=str(self.home) + os.pathsep + os.environ["PATH"])
 
     def invoke(self, *args, cwd=None, script=SCRIPT, **env):
-        return subprocess.run([sys.executable, script, *args], cwd=cwd or self.project,
+        launch = [sys.executable]
+        if os.name == "nt":
+            # Windows cannot execute the fake CLI's shebang. Never fall through to a real agy.
+            launch.extend(["-c", """
+import runpy, shutil, subprocess, sys
+from pathlib import Path
+fake = str(Path.home() / "agy")
+which, run = shutil.which, subprocess.run
+shutil.which = lambda name: fake if name == "agy" else which(name)
+subprocess.run = lambda cmd, **kw: run(([sys.executable] if cmd[0] == fake else []) + cmd, **kw)
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""])
+        return subprocess.run([*launch, script, *args], cwd=cwd or self.project,
                               env={**self.env, **env}, text=True, capture_output=True,
                               input="Read worker.md\n$(touch injected)")
 
@@ -83,7 +96,7 @@ class MockAgyTests(unittest.TestCase):
 
     def test_writer_preserves_settings_and_real_paths(self):
         link = self.home / "alias"
-        link.symlink_to(self.project)
+        link.symlink_to(self.project, target_is_directory=True)
         saved = '{"permissions":{"deny":["command(rm)"],"ask":["command(*)"],"allow":["command(ls)"]},"other":"private"}'
         self.config.write_text(saved)
         run = self.invoke("--project", link, "--model", "m", "--write", "--effort", "high")
@@ -97,6 +110,7 @@ class MockAgyTests(unittest.TestCase):
         for key, values in json.loads(saved)["permissions"].items():
             self.assertTrue(set(values) <= set(perms[key]))
         self.assertIn(f"write_file({self.project})", perms["allow"])
+        self.assertIn(f"read_file({self.project})", perms["allow"])
         self.assertIn(f"write_file({MODE.parent})", perms["deny"])
 
     def test_standalone(self):
@@ -115,17 +129,58 @@ class MockAgyTests(unittest.TestCase):
         for folder in (sibling, separate):
             folder.mkdir(parents=True)
             (folder / "SKILL.md").write_text("test")
-        (mode.parent / "arena").symlink_to(sibling)
+        (mode.parent / "arena").symlink_to(sibling, target_is_directory=True)
         run = self.invoke("--model", "m", "--skill", "arena", "--skill", separate,
                           script=mode / "scripts/run-agy.py")
         self.assertEqual(run.returncode, 0, run.stderr)
         data = self.record_run()
         rules = data["settings"]["permissions"]
         for folder in (sibling, separate):
+            self.assertIn(str(folder), data["args"])
             self.assertIn(f"read_file({folder})", rules["allow"])
             self.assertIn(f"write_file({folder})", rules["deny"])
             self.assertIn(str(folder / "SKILL.md"), data["args"][-1])
         self.assertNotIn(f"read_file({mode.parent})", rules["allow"])
+
+    def test_installed_plugin_probe(self):
+        root = self.home / "installed plugin"
+        (root / "skills/poteto-mode").mkdir(parents=True)
+        (root / "skills/arena").mkdir()
+        (root / "docs").mkdir()
+        (root / "plugin.json").write_text('{"name":"pstack"}')
+        (root / "skills/poteto-mode/SKILL.md").write_text("mode")
+        files = [self.project / "input.txt", root / "skills/poteto-mode/worker.md",
+                 root / "skills/arena/SKILL.md"]
+        keys = [secrets.token_hex(12) for _ in files]
+        for path, key in zip(files, keys):
+            path.write_text(key)
+        args = ["--pstack-root", root, "--skill", "arena", "--model", "m"]
+        probe = [*args, "--probe", "input.txt"]
+        self.assertNotEqual(self.invoke(*probe, "--write").returncode, 0)
+        self.assertNotEqual(self.invoke(*args, "--probe", files[1]).returncode, 0)
+        self.assertNotEqual(self.invoke(*probe).returncode, 0)
+        result = self.invoke(*probe, RESULT=json.dumps({"status":"SUCCESS","response":"\n".join(keys)}))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        argv = self.record_run()["args"]
+        self.assertEqual([argv[i+1] for i, a in enumerate(argv) if a == "--add-dir"],
+                         [str(root / "skills"), str(root / "docs")])
+        for path, key in zip(files, keys):
+            self.assertIn(str(path), argv[-1])
+            self.assertNotIn(key, argv[-1])
+        self.assertNotIn(str(MODE), argv[-1])
+
+        # An installed runner discovers its own plugin independently of the caller's cwd.
+        runner = root / "skills/poteto-mode/scripts/run-agy.py"
+        runner.parent.mkdir()
+        shutil.copy(SCRIPT, runner)
+        run = self.invoke("--model", "m", "--skill", "arena", script=runner,
+                          GIT_CEILING_DIRECTORIES=str(self.home))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        installed = self.record_run()
+        self.assertEqual(Path(installed["cwd"]), self.project)
+        self.assertIn(str(files[2]), installed["args"][-1])
+        self.assertIn(str(root / "skills"), installed["args"])
+        self.assertIn(str(root / "docs"), installed["args"])
 
     def test_missing_or_invalid_dependency(self):
         for name in ("missing-xyz", "../other", self.home / "repo with spaces"):

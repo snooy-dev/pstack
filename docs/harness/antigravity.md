@@ -25,6 +25,19 @@ The runner requests [terminal sandboxing](https://antigravity.google/docs/cli/sa
 
 ### Verification
 
+To check an installed plugin from a separate checkout, use the checkout's runner and pass the actual plugin directory containing `plugin.json`. For example, in PowerShell with this checkout as the project, set `$InstalledRoot` to the installed version directory and `$Model` to a signed-in CLI model ID.
+
+```powershell
+$runner = "skills/poteto-mode/scripts/run-agy.py"
+$options = @("--project", "$PWD", "--pstack-root", $InstalledRoot, "--skill", "arena", "--model", $Model)
+python $runner @options --check
+python $runner @options --probe tests/test_run_agy.py
+```
+
+The runner passes external instruction directories via repeated `--add-dir` flags and keeps the assigned project as the working directory. The local check reports exact matches in `trustedWorkspaces`. An absent match alone does not establish a denial. If the CLI requests trust, review the listed paths interactively. The runner never adds persistent trust entries.
+
+The read-only probe consumes one model call. Choose a non-sensitive UTF-8 project file. The prompt specifies paths and line numbers. The runner compares each returned line against the local project file, installed `worker.md` and each declared `SKILL.md`, in order. A formatting error can also cause a mismatch. This check does not test write permissions.
+
 Run `python3 -B -m unittest discover -s tests -v` from the repository root. The default tests use a local mock executable to inspect arguments and exercise failure handling. They cannot verify Antigravity permissions.
 
 To opt into **one real model call** with the installed, signed-in Google CLI, run the following from the repository root. This may consume quota. The test checks that the response contains three random values stored only in a temporary project, worker instructions and sibling skill.
