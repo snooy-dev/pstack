@@ -1,42 +1,38 @@
 # External harnesses
 
-A role or panel entry of `cli:<harness>:<model> [effort]` delegates one complete task to a local CLI. Split only the first two colons. Use the exact CLI model ID (one token without commas) and an optional separate effort (`low`, `medium`, `high`, `xhigh`). Only the three commands below are valid. Reject unknown harnesses, extra arguments and IDs beginning with `-`. Never infer a route from a model family or pass a `cli:` value to a native subagent tool.
+Each `cli:<harness>:<model> [effort]` entry fills one worker or judge seat. Use the [worker runner](../scripts/run-external.py) with Python 3.9+ and the chosen CLI's own sign-in. Native seats keep using the host subagent tool.
 
 ## Before dispatch
 
-- Keep the selected CLI and model. Apply the calling skill's effort adjustment only at supported levels, capped at `xhigh`. Keep panel efforts fixed. When effort is unset, remove the entire `--effort` pair or the Codex `-c` pair. For family and cross-judge checks use the underlying model's developer, e.g. Claude on agy is Anthropic. Skip a judge whose vendor you cannot establish.
-- Run in the assigned local worktree or workspace, with separate outputs for parallel writers. Respect the caller's permissions and data-sharing limits. Use a read-only sandbox for judges and other read-only roles. If the environment cannot enforce the required access, report the role blocked. Never bypass approvals or edit persistent permission settings.
-- Give the CLI the same self-contained brief as the native worker, including accessible paths, scope, required checks, output location and report format. Preserve the worker.md kickoff and poteto-mode instructions for poteto-agent tasks. Explicitly tell it to do the work itself, without further delegation or external harness calls. A worker receiving that instruction must ignore delegation rules, including any loaded model settings.
+- Split the first two colons only. Pass `agy`, `codex` or `claude` as `--cli` and the exact remaining model ID as `--model`. Reject unknown CLIs, extra arguments and IDs starting with a dash. Pass configured effort separately (`low`, `medium`, `high`, `xhigh`). Apply role adjustments only at supported levels. Keep panel efforts fixed. Judge independence follows the model developer, e.g. Claude on agy is Anthropic. Skip judges with unknown vendors.
+- Give the worker the same task, ownership, constraints, success criteria and required checks as a native worker. Include accessible inputs and the expected report. Keep the absolute `worker.md` kickoff and `poteto-mode/SKILL.md` path for poteto-agent assignments. A worker told to work directly ignores further routing instructions.
+- For approval, include the actual quoted brief or an inspectable input file in the command. Identify the receiving service (including any configured gateway), CLI, model, effort, inputs, accessible paths and commands. Explain why the task needs that access. Omit credentials and private transcripts. Respect existing restrictions. Never bypass review or silently switch models.
 
-## Prepare an agy assignment
+## Prepare a worker
 
-Use the [bundled runner](../scripts/run-agy.py) for every `cli:agy:` entry. Set `mode_dir` to the installed poteto-mode folder and `worktree` to the absolute path of this worker’s assigned project or worktree. Use absolute paths in the kickoff. Do not rely on the caller’s current directory.
-
-Use Python 3.9+ and an argument list (`agy_args=()` in Bash). For preflight, run the following command after assembling the options below. At setup time use the main harness's project and omit unknown task-specific options. At dispatch use the assigned worktree.
+Set `mode_dir` to the installed poteto-mode folder. Use the assigned worktree as `--project`, with separate worktrees or disjoint outputs for parallel writers. Run `--check` with the assignment options before launch. It checks local paths and flags. Verify sign-in and required isolation separately. At setup, omit unknown task options.
 
 ```bash
-python3 "$mode_dir/scripts/run-agy.py" --project "$worktree" --model "$model" "${agy_args[@]}" --check
+runner="$mode_dir/scripts/run-external.py"
+args=(--cli "$harness" --model "$model" --project "$worktree" --json)
+if [[ -n ${effort:-} ]]; then args+=(--effort "$effort"); fi
+# Example for an authorized developer: args+=(--write --verify 'npm test')
+python3 "$runner" "${args[@]}" --check
+printf '%s' "$brief" | python3 "$runner" "${args[@]}"
 ```
 
-- When running a checkout's script against a different installed plugin, append `--pstack-root "$installed_root"` pointing to its directory containing `plugin.json`. The runner adds external instruction directories with `--add-dir`. Check the printed paths before granting trust.
-- For an authorized live read test, use `--probe relative/file.txt` with the model, project and skill arguments, omitting `--write` and `--expect`. Choose a non-sensitive UTF-8 file. This consumes a model call. If blocked, check host access to CLI state, workspace trust prompts and existing permission rules before retrying.
-- Identify the skills the brief and playbook require, including referenced principle skills. Append `--skill NAME` per sibling or `--skill /absolute/path/to/skill` for separate installations. Include transitive dependencies. Use only trusted skill folders. Never add the entire shared skills directory. If a required skill is missing, stop and report it.
-- Default to read-only for judges, reviews and investigations. For explicitly authorized edits add `--write` and, for each required file deliverable, `--expect relative/path`. Keep outputs in the assigned worktree. Pass shared inputs in the brief or place authorized copies in that worktree.
-- Append `--effort "$effort"` only when configured. Run the same arguments with `--check` before the first use in a workspace. This local check cannot establish authentication, sandbox availability or effective runtime permissions. If an enforced read-only sandbox is required, verify it independently before dispatch.
+- Use `--pstack-root` for a separate installed plugin containing `plugin.json`, especially when editing this checkout. Repeat `--skill NAME` for required siblings or use absolute skill folders for separate installs. Include required principles and indirect dependencies. Keep instruction paths read-only.
+- Default to read-only for judges and investigations. For authorized development use `--write`. The worker edits the project, runs the checks, fixes failures and reports results. Repeat `--expect relative/path` for deliverables that must change. This checks outputs after execution. The whole worktree remains writable.
+- For an authorized simple test command, use `--verify 'npm test'` with `--write`. Codex runs under its sandbox. For agy and Claude this also requests a session permission rule for that command, which can match prefixes on some platforms. Review the actual test and its scripts first. Never derive permissions from worker output. Put other checks in the brief under normal CLI permissions.
+- Codex uses `read-only` or `workspace-write` without adding writable roots. On Windows it requests [MXC](https://learn.chatgpt.com/docs/windows/windows-sandbox) for this session where supported. Instruction files inside a writable tree remain writable under Codex. Claude reviewers have Read, Glob and Grep. Claude writers also have Edit, Write and Bash. [agy](../../../docs/harness/antigravity.md#calling-agy-from-another-agent) reviewers use file tools, writers can run commands under CLI policy. File rules alone cannot contain shell commands. If the required boundary cannot be enforced, report that seat blocked.
 
 ## Run and collect
 
-Run each command from its assigned worktree. Use the user's installed, unmodified CLI and its own authentication. Pass arguments as data, never evaluate settings or prompts as shell code. These shell examples use variables already populated with the validated model, effort, brief and Codex sandbox (`read-only` or, for authorized edits, `workspace-write`).
+Launch each seat with the host's background command facility, keep its process handle and continue independent work. Wait for each handle before judging or combining edits. To cancel, stop that process through the host and inspect partial edits. Keep stderr separate. Parse stdout as JSON and associate `session_id`, CLI, model, project and response with that seat. Check the diff, artifacts and reported command results. A successful process alone cannot establish that the work passed.
 
-```bash
-printf '%s' "$brief" | python3 "$mode_dir/scripts/run-agy.py" --project "$worktree" --model "$model" "${agy_args[@]}"
-printf '%s' "$brief" | codex exec --sandbox "$sandbox" --model "$model" -c "model_reasoning_effort=\"$effort\"" -
-printf '%s' "$brief" | claude -p --model "$model" --effort "$effort"
-```
+For a follow-up needing that worker's context, send the new brief through the same runner with `--resume <session_id>` and the same route, project, access and skill options. Use only the ID returned by that seat. Update output and check expectations for this turn. Never resume the latest global session. Start fresh for independent reviews or unrelated work.
 
-Run only the selected command, once per assignment. Collect stdout as the worker's response, keep stderr separate, and verify the requested artifacts and checks. A zero exit alone is insufficient. [agy can deny a required action and exit successfully](https://antigravity.google/docs/cli/headless/).
-
-On a missing CLI, invalid selection, authentication or permission failure, nonzero exit, empty response or missing required work, report the cause. Use the caller's dropout rule for a panel or swarm, or try the next eligible cross-judge. For a single assignment, stop and ask for a new choice. Never silently substitute a native model.
+If execution is denied, a CLI fails or required evidence is missing, report the cause and partial changes. Address the cause before retrying. Use the calling panel's dropout rule or the next eligible judge. For a single blocked worker, ask for a new choice only when no authorized path remains.
 
 ## Usage terms
 

@@ -9,34 +9,35 @@ Install pstack as a plugin or as standalone skills:
 
 ## Calling agy from another agent
 
-For an external `cli:agy:` role, use [run-agy.py](../../skills/poteto-mode/scripts/run-agy.py) with Python 3.9+ and a signed-in Antigravity CLI. This is separate from Antigravity's native subagent tool. From a full checkout, for example:
+For an external `cli:agy:` role, run [run-external.py](../../skills/poteto-mode/scripts/run-external.py) with `--cli agy`, Python 3.9+, and a signed-in Antigravity CLI. This runner is separate from Antigravity's native subagent tool. [run-agy.py](../../skills/poteto-mode/scripts/run-agy.py) remains a compatibility wrapper for `--cli agy`. See [External harnesses](../../skills/poteto-mode/references/external-harnesses.md) for the shared worker interface across `agy`, `codex`, and `claude`, including `--write`, `--verify`, `--expect`, `--json`, and `--resume`.
 
 ```bash
-runner="$PSTACK_ROOT/skills/poteto-mode/scripts/run-agy.py"
-python3 "$runner" --project "$WORKTREE" --skill arena --check
-printf '%s' "$BRIEF" | python3 "$runner" --project "$WORKTREE" --skill arena --model "$MODEL"
+runner="$PSTACK_ROOT/skills/poteto-mode/scripts/run-external.py"
+python3 "$runner" --cli agy --project "$WORKTREE" --skill arena --model "$MODEL" --check
+printf '%s' "$BRIEF" | python3 "$runner" --cli agy --project "$WORKTREE" --skill arena --model "$MODEL" --json
+printf '%s' "$FOLLOW_UP" | python3 "$runner" --cli agy --project "$WORKTREE" --skill arena --model "$MODEL" --resume "$SESSION_ID" --json
 ```
 
-The runner starts agy in the assigned directory. If omitted, the directory defaults to the current Git worktree root, then the current directory. Use an explicit path in parallel runs. The runner resolves symlinks and grants read access to the plugin's skills, agents and docs. Standalone installs start with poteto-mode. Pass each required dependency via `--skill arena` or `--skill /absolute/path/to/arena`, including indirect dependencies. The runner adds their resolved paths to the brief. A missing declared dependency stops the call.
+For `agy`, the runner passes external instruction roots and declared `--skill` folders through `--add-dir` as read-only paths. Default read-only mode denies file edits and shell commands. With `--write`, the session sets `agentMode` to `accept-edits`, sets `toolPermission` to `request-review`, and allows edits inside `--project`. Commands stay subject to CLI policy. Each `--verify` check adds a session command permission rule that may prefix-match on some platforms.
 
-Read-only runs deny file writes, terminal commands and MCP calls. For authorized edits, add `--write` and optionally repeat `--expect path/to/output` for files that must be created or updated in the project. Verify content independently. Existing CLI ask and deny rules still apply. The private temporary settings file is removed after the run. No folder is marked trusted and no global rules are edited.
+Both modes deny MCP tools, URL tools, instruction folder edits, `.env`, `~/.ssh`, `~/.aws`, and `~/.gnupg`. By default, `agy` also denies `.git` reads. When a turn declares a `git` check through `--verify`, the runner grants read-only Git metadata access for that turn and denies `.git` writes. The temporary session file keeps existing `ask` and `deny` rules, builds its own `allow` list, and leaves global settings and trust unchanged. Check for other sensitive inputs before sharing a worktree.
 
-The runner requests [terminal sandboxing](https://antigravity.google/docs/cli/sandbox/). Some hosts ignore this flag. Session rules cannot grant access denied by an outer sandbox or guarantee OS-level isolation. Check the host sandbox separately for sensitive tasks. CLI [permissions](https://antigravity.google/docs/permissions/) are separate from App workspace trust. For a blocked action, check stderr, the resolved paths and existing CLI rules. Avoid global wildcards or permission bypass flags.
+The runner requests [terminal sandboxing](https://antigravity.google/docs/cli/sandbox/). Some hosts ignore this flag. Session rules cannot override an outer sandbox or guarantee OS-level isolation. Check the host sandbox separately for sensitive tasks. Antigravity CLI [permissions](https://antigravity.google/docs/permissions/) are separate from App workspace trust. For a blocked action, inspect stderr, the resolved paths, and existing CLI rules. Avoid global wildcards and permission bypass flags.
 
 ### Verification
 
-To check an installed plugin from a separate checkout, use the checkout's runner and pass the actual plugin directory containing `plugin.json`. For example, in PowerShell with this checkout as the project, set `$InstalledRoot` to the installed version directory and `$Model` to a signed-in CLI model ID.
+To check an installed plugin from a separate checkout, run the checkout's `run-external.py` with `--pstack-root` set to the installed plugin directory that holds `plugin.json`. In PowerShell, set `$InstalledRoot` to that plugin directory and `$Model` to a signed-in CLI model ID:
 
 ```powershell
-$runner = "skills/poteto-mode/scripts/run-agy.py"
-$options = @("--project", "$PWD", "--pstack-root", $InstalledRoot, "--skill", "arena", "--model", $Model)
+$runner = "skills/poteto-mode/scripts/run-external.py"
+$options = @("--cli", "agy", "--project", "$PWD", "--pstack-root", $InstalledRoot, "--skill", "arena", "--model", $Model)
 python $runner @options --check
 python $runner @options --probe README.md
 ```
 
-The runner passes external instruction directories via repeated `--add-dir` flags and keeps the assigned project as the working directory. The local check reports exact matches in `trustedWorkspaces`. An absent match alone does not establish a denial. If the CLI requests trust, review the listed paths interactively. The runner never adds persistent trust entries.
+Run `--check` with the exact options you plan to dispatch, including `--write`, `--verify`, `--expect`, and `--resume`. It verifies CLI flags through `--help` without reading stdin or calling a model. The output lists the resolved CLI, model, effort, access mode, `--add-dir` roots, `trustedWorkspaces` matches, `--verify` checks, and `--expect` paths. When a `git` check is declared, it also notes read-only `.git` metadata. A missing exact `trustedWorkspaces` entry alone does not prove a denial. Include the actual brief and inputs in the [Codex approval request](../../skills/poteto-mode/references/external-harnesses.md#before-dispatch).
 
-The read-only probe consumes one model call. Choose a non-sensitive UTF-8 project file. The prompt specifies paths and line numbers. The runner compares each returned line against the local project file, installed `worker.md` and each declared `SKILL.md`, in order. A formatting error can also cause a mismatch. This check does not test write permissions.
+Use `--probe <file>` for a live read-only check on a fresh session, without `--write` or `--resume`. Choose a non-sensitive UTF-8 file inside `--project`. The probe consumes one model call and compares each returned line against the project file, installed `worker.md`, and each declared `SKILL.md`, in order. A formatting error can also cause a mismatch. This probe does not test write permissions or `--verify` commands.
 
 ## Tools
 

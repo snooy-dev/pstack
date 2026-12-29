@@ -71,18 +71,18 @@ that's it. the other skills are situational, and the mode skill uses them for yo
 
 ## External models
 
-In [`/setup-pstack`](./skills/setup-pstack/SKILL.md), choose an installed CLI for any role or panel seat. For example, in Codex, select Antigravity for bug fixes and keep a native runner alongside it in Arena. Replace `<model-id>` with an ID from `agy models`.
+In [`/setup-pstack`](./skills/setup-pstack/SKILL.md), choose a signed-in CLI for any role or panel seat. You can mix native and external workers. Replace each placeholder with a model ID available in that CLI.
 
 ```text
-bug-fix: cli:agy:<model-id>
-arena runners: <native-model-id> high, cli:agy:<model-id>
+bug-fix: cli:codex:<codex-model> high
+arena runners: <native-model> high, cli:agy:<agy-model>, cli:claude:<claude-model> medium
 ```
 
 In Codex, choose a native model ID and supported effort from the subagent catalog during `$setup-pstack`. Each native worker receives an explicit model and reasoning effort. If the host disallows model overrides, pstack skips the spawn.
 
-For Antigravity, [check the workspace and skill paths](./docs/harness/antigravity.md#calling-agy-from-another-agent) before the first external run.
+The [worker runner](./skills/poteto-mode/scripts/run-external.py) starts each assignment in its own CLI session. Reviewers default to read-only. Authorized developers can edit files, run checks and fix failures. The caller collects each report and can continue the same worker by session ID.
 
-The main harness sends the task to the selected CLI and checks its response and work. Sign in directly with that CLI first. Existing choices stay local to the main harness unless you select an external route. See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for Codex, Claude Code and Antigravity commands and usage terms.
+See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for the shared commands, permissions and usage terms, and [Antigravity](./docs/harness/antigravity.md#calling-agy-from-another-agent) for its session rules.
 
 ## Skill dependencies
 

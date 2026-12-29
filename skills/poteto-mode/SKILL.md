@@ -85,7 +85,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 Check delegation permission first. If a brief forbids delegation, work directly. In Codex, read the relevant role in `~/.agents/pstack-models.md`. Check each seat separately, including retries and verification.
 
-- **External entries.** Route `cli:` values through [External harnesses](references/external-harnesses.md) before any native mapping or fallback, even without a native subagent tool. Keep the CLI model ID intact. A model setting alone does not authorize sharing private transcripts or expanding access.
+- **External entries.** Use [External harnesses](references/external-harnesses.md) for every `cli:` worker before native mapping or fallback. Give it the same role, worktree, checks and reporting duties as a native worker. Launch independent seats together, collect each result and use its session ID for follow-ups that need context. A model setting alone does not authorize sharing private transcripts or expanding access.
 - **Native entries.** Use the host's subagent tool and supported parameters. The Codex rules below take precedence over generic model and fallback examples in all routed skills.
 
 **Codex native spawns.**
