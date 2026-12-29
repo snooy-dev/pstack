@@ -21,7 +21,7 @@ def project_root(explicit):
         return explicit.resolve(strict=True)
     if shutil.which("git"):
         git = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                             capture_output=True, text=True)
+                             capture_output=True, encoding="utf-8")
         if git.returncode == 0:
             return Path(git.stdout.rstrip("\n")).resolve(strict=True)
     return Path.cwd().resolve()
@@ -40,6 +40,11 @@ def check_dir(path):
         raise ValueError(f"Directory unavailable: {path}")
 
 
+def is_pstack(root):
+    manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
+    return isinstance(manifest, dict) and manifest.get("name") == "pstack"
+
+
 def instruction_dirs(mode):
     # A standalone skill can live beside unrelated plugins. Never grant its parent.
     if not all((mode / name).is_file() and (mode / name).resolve().parent == mode
@@ -49,7 +54,7 @@ def instruction_dirs(mode):
     root = mode.parent.parent
     manifest = root / "plugin.json"
     if (mode.parent.name == "skills" and manifest.is_file()
-            and json.loads(manifest.read_text(encoding="utf-8")).get("name") == "pstack"):
+            and is_pstack(root)):
         return [root / name for name in ("skills", "agents", "docs")
                 if (root / name).is_dir() and not (root / name).is_symlink()]
     return [mode]
@@ -167,11 +172,14 @@ def main():
     action.add_argument("--probe", type=Path, metavar="FILE", help="verify live reads of a project file and instructions")
     parser.add_argument("--expect", action="append", default=[], help="required output file under project")
     args = parser.parse_args()
+    if args.model is not None or not args.check:
+        if not args.model or re.search(r"^-|[\s,]", args.model):
+            parser.error("Supply a valid --model ID")
     project = project_root(args.project)
     installation = DEFAULT_MODE
     if args.pstack_root:
         root = args.pstack_root.resolve(strict=True)
-        if json.loads((root / "plugin.json").read_text(encoding="utf-8")).get("name") != "pstack":
+        if not is_pstack(root):
             parser.error("Expected a pstack plugin root")
         installation = root / "skills/poteto-mode"
     mode = installation.resolve()
@@ -183,15 +191,15 @@ def main():
     outputs = {}
     for name in args.expect:
         path = (project / name).resolve()
-        if project not in path.parents or not args.write:
-            parser.error("--expect requires --write and a path inside the project")
+        if project not in path.parents or not args.write or (path.exists() and not path.is_file()):
+            parser.error("--expect requires --write and a file path inside the project")
         outputs[path] = path.stat() if path.exists() else None
     agy = shutil.which("agy")
     if not agy:
         raise ValueError("agy not found on PATH")
     agy = str(Path(agy).absolute())
     if args.check:
-        help_run = subprocess.run([agy, "--help"], cwd=project, text=True,
+        help_run = subprocess.run([agy, "--help"], cwd=project, encoding="utf-8",
                                   capture_output=True, timeout=15, check=True)
         flags = ["--settings", "--sandbox", "--output-format", "--model", "--print", "--add-dir"]
         if args.effort:
@@ -208,8 +216,6 @@ def main():
         print(f"Local check only: agy={agy} project={project} instructions={mode}")
         return
 
-    if not args.model or re.search(r"^-|[\s,]", args.model):
-        parser.error("Supply a valid --model ID")
     if args.probe:
         target = (project / args.probe).resolve(strict=True)
         if args.write or project not in target.parents or not target.is_file():
@@ -245,7 +251,7 @@ def main():
             print(f"Verified read: {path}")
         return
     for path, previous in outputs.items():
-        if project not in path.resolve().parents or not path.is_file() or not path.stat().st_size:
+        if path.resolve() != path or not path.is_file() or not path.stat().st_size:
             raise ValueError(f"Missing or invalid output: {path}")
         if previous and path.stat().st_mtime_ns == previous.st_mtime_ns and path.stat().st_ino == previous.st_ino:
             raise ValueError(f"Expected output was not updated: {path}")

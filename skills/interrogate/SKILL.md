@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Interrogate
 
-**Codex.** For native workers, resolve `interrogate reviewers` from `~/.agents/pstack-models.md` against `list_agent_models`. For missing or unsupported defaults, select an eligible catalog ID. On every `spawn_agent`, pass explicit `model` and `reasoning_effort` as separate arguments. Use `fork_turns="none"` for overrides and supply a self-contained brief. If overrides are forbidden or no eligible ID resolves, skip the spawn and report it. Never omit `model`.
+Before delegating in Codex, follow [Subagents](../poteto-mode/SKILL.md#subagents) for `interrogate reviewers`.
 
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 
@@ -16,13 +16,17 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 ## Fan out
 
-Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Run `cli:` reviewers via [External harnesses](../poteto-mode/references/external-harnesses.md) from **poteto-mode** in their assigned worktrees. Spawn each native adversary as a general-purpose subagent (`generalPurpose` in Cursor). In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
+Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with the following changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Run `cli:` reviewers via [External harnesses](../poteto-mode/references/external-harnesses.md) from **poteto-mode** in their assigned worktrees. Spawn each native adversary as a general-purpose subagent (`generalPurpose` in Cursor). Give each adversary the scope and intent.
+
+For file-only reviewers (including read-only agy), provide a readable diff. Ask for leads with file locations, suggested repro commands and expected behavior. Run those checks yourself where authorized. Drop unverified leads and identify who actually ran each check.
+
+For reviewers with execution access, use this brief:
 
 > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
 ## Verify
 
-Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
+Verify each finding per arena Phase F. Rerun commands executed by reviewers. For file-only leads, your own successful reproduction supplies the evidence. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
 
 Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
 

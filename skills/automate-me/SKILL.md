@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Automate me
 
-**Codex.** For native workers, resolve `swarm workers` from `~/.agents/pstack-models.md` against `list_agent_models`. For missing or unsupported defaults, select an eligible catalog ID. On every `spawn_agent`, pass explicit `model` and `reasoning_effort` as separate arguments. Use `fork_turns="none"` for overrides and supply a self-contained brief. If overrides are forbidden or no eligible ID resolves, skip the spawn and report it. Never omit `model`.
+Before delegating in Codex, follow [Subagents](../poteto-mode/SKILL.md#subagents) for `swarm workers`.
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 

@@ -159,6 +159,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.assertNotEqual(self.invoke(*probe, "--write").returncode, 0)
         self.assertNotEqual(self.invoke(*args, "--probe", files[1]).returncode, 0)
         self.assertNotEqual(self.invoke(*probe).returncode, 0)
+        reversed_result = json.dumps({"status":"SUCCESS","response":"\n".join(reversed(keys))})
+        self.assertNotEqual(self.invoke(*probe, RESULT=reversed_result).returncode, 0)
         result = self.invoke(*probe, RESULT=json.dumps({"status":"SUCCESS","response":"\n".join(keys)}))
         self.assertEqual(result.returncode, 0, result.stderr)
         argv = self.record_run()["args"]
@@ -190,7 +192,10 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 
     def test_preflight_and_invalid_input(self):
         self.assertEqual(self.invoke("--check").returncode, 0)
+        self.assertNotEqual(self.invoke("--check", "--model=-bad").returncode, 0)
+        (self.project / "existing-dir").mkdir()
         for args in (["--model=-bad"], ["--project", self.home],
+                     ["--write", "--expect", "existing-dir"],
                      ["--write", "--expect", "../outside"]):
             self.assertNotEqual(self.invoke("--model", "m", *args).returncode, 0)
         for invalid in ('{', '{"permissions":{"ask":false}}', '{"toolPermission":"strict"}'):

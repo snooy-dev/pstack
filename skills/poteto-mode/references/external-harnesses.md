@@ -12,18 +12,21 @@ A role or panel entry of `cli:<harness>:<model> [effort]` delegates one complete
 
 Use the [bundled runner](../scripts/run-agy.py) for every `cli:agy:` entry. Set `mode_dir` to the installed poteto-mode folder and `worktree` to the absolute path of this worker’s assigned project or worktree. Use absolute paths in the kickoff. Do not rely on the caller’s current directory.
 
-Build `agy_args` as a Bash array, initially `agy_args=()`. Before dispatch:
+Use Python 3.9+ and an argument list (`agy_args=()` in Bash). For preflight, run the following command after assembling the options below. At setup time use the main harness's project and omit unknown task-specific options. At dispatch use the assigned worktree.
+
+```bash
+python3 "$mode_dir/scripts/run-agy.py" --project "$worktree" --model "$model" "${agy_args[@]}" --check
+```
 
 - When running a checkout's script against a different installed plugin, append `--pstack-root "$installed_root"` pointing to its directory containing `plugin.json`. The runner adds external instruction directories with `--add-dir`. Check the printed paths before granting trust.
 - For an authorized live read test, use `--probe relative/file.txt` with the model, project and skill arguments, omitting `--write` and `--expect`. Choose a non-sensitive UTF-8 file. This consumes a model call. If blocked, check host access to CLI state, workspace trust prompts and existing permission rules before retrying.
-
 - Identify the skills the brief and playbook require, including referenced principle skills. Append `--skill NAME` per sibling or `--skill /absolute/path/to/skill` for separate installations. Include transitive dependencies. Use only trusted skill folders. Never add the entire shared skills directory. If a required skill is missing, stop and report it.
 - Default to read-only for judges, reviews and investigations. For explicitly authorized edits add `--write` and, for each required file deliverable, `--expect relative/path`. Keep outputs in the assigned worktree. Pass shared inputs in the brief or place authorized copies in that worktree.
 - Append `--effort "$effort"` only when configured. Run the same arguments with `--check` before the first use in a workspace. This local check cannot establish authentication, sandbox availability or effective runtime permissions. If an enforced read-only sandbox is required, verify it independently before dispatch.
 
 ## Run and collect
 
-Use the user's installed, unmodified CLI and its own authentication. Pass arguments as data, never evaluate settings or prompts as shell code. These shell examples use variables already populated with the validated model, effort, brief and Codex sandbox (`read-only` or, for authorized edits, `workspace-write`).
+Run each command from its assigned worktree. Use the user's installed, unmodified CLI and its own authentication. Pass arguments as data, never evaluate settings or prompts as shell code. These shell examples use variables already populated with the validated model, effort, brief and Codex sandbox (`read-only` or, for authorized edits, `workspace-write`).
 
 ```bash
 printf '%s' "$brief" | python3 "$mode_dir/scripts/run-agy.py" --project "$worktree" --model "$model" "${agy_args[@]}"

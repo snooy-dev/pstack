@@ -1,11 +1,11 @@
 ---
 name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: Configure which models pstack uses per role and at what reasoning budget. Detects native and external CLI models and saves role choices for the current harness. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
 # Setup pstack
 
-Write pstack's model settings, one model per role:
+Save one model per role or an ordered list for panel roles:
 
 - **Cursor:** `~/.cursor/rules/pstack-models.mdc`, an always-applied rule.
 - **Claude Code:** `~/.claude/rules/pstack-models.md`. Claude Code loads every file in `~/.claude/rules/` into each new session.
@@ -28,10 +28,10 @@ For Codex these rules override the generic mapping, alias validation and file ex
 
 ## External models in any harness
 
-For each role or panel entry, handle `cli:<harness>:<model> [effort]` before applying native rules. Read [External harnesses](../poteto-mode/references/external-harnesses.md) in the installed **poteto-mode** skill for syntax and execution. All native model mappings, migrations, validation and fallback rules below apply only to unprefixed entries.
+Split each settings line at its first colon, then split only panel values on commas. For each role or panel entry, handle `cli:<harness>:<model> [effort]` before applying native rules. When configuring an external route, read [External harnesses](../poteto-mode/references/external-harnesses.md) in the installed **poteto-mode** skill for syntax and execution. All native model mappings, migrations, validation and fallback rules below apply only to unprefixed entries.
 
 - **Detect (step 1).** Check the PATH for the other official CLIs (`agy`, `codex`, `claude`). Use `agy models` for Antigravity. For Codex and Claude use the installed CLI's model list or picker when available. If you cannot enumerate models, offer the installed CLI and ask for confirmed IDs and supported efforts only if selected. Do not launch a paid task to probe access.
-- **Check agy locally.** When the user selects `cli:agy:`, run `python3 "<installed poteto-mode>/scripts/run-agy.py" --project "<assigned worktree>" --check`. Include the selected effort, required `--skill` entries and authorized edit mode as described in [External harnesses](../poteto-mode/references/external-harnesses.md). If using a separate checkout's runner, pass `--pstack-root` with the actual installed plugin directory. Report missing dependencies or incompatible flags before saving. Review the listed workspace paths and exact trust entries. If agy requests trust, have the user review those directories interactively. Never automatically extend global trust. The local check cannot establish effective runtime access.
+- **Check agy locally.** For `cli:agy:`, follow the [agy preflight](../poteto-mode/references/external-harnesses.md#prepare-an-agy-assignment) with `--check` in the current project. Report missing dependencies or incompatible flags before saving. Leave persistent trust choices to the user.
 - **Choose (steps 2–4).** Offer confirmed external choices alongside native ones, labeled by CLI, model and effort. Explain that the selected CLI receives the task and uses its own account. Only use an external route by explicit choice. Preserve its CLI, exact ID and list position on reruns. Apply the role budget using the highest supported effort at or below the target, omitting effort for models without that control. If no level fits or a route is unavailable, ask for a choice before overwriting. Validate against that CLI's detected set.
 - **Write (step 5).** Keep the full prefixed value, e.g. `cli:claude:sonnet high`. If any are present, include the comment `# cli: entries run via poteto-mode/references/external-harnesses.md. Never pass them to the native model tool.`
 
@@ -50,7 +50,7 @@ The effort is the last token, so the budget in step 3 moves it as written. Where
 
 ### 1. Detect available models
 
-Enumerate the model slugs you can pass to a subagent in this session (Cursor `Task`, Claude Code `Agent`, OpenCode `task`, Codex `spawn_agent`). That is the dependable source. If your harness also has a command that lists the user's models, prefer it for completeness (for example `opencode models` or `pi --list-models`). If you cannot detect any, ask the user to paste the slugs they have access to. Never write a real slug you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs. Outside Cursor, the detected values are the models your subagent tool accepts, each paired with each effort level it accepts at `xhigh` or below. In Claude Code, those are the `model` and `effort` values of the `Agent` tool schema.
+Enumerate the model slugs you can pass to a subagent in this session (Cursor `Task`, Claude Code `Agent`, OpenCode `task`, Codex `spawn_agent`). That is the dependable source. If your harness also has a command that lists the user's models, prefer it for completeness (for example `opencode models` or `pi --list-models`). If you cannot detect any, ask the user to paste the slugs they have access to. Never write a real slug you have not confirmed is available. Outside Codex, the aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs. Outside Cursor, the detected values are the models your subagent tool accepts, each paired with each effort level it accepts at `xhigh` or below. In Claude Code, those are the `model` and `effort` values of the `Agent` tool schema.
 
 ### 2. Load current state
 
@@ -58,7 +58,7 @@ The default role-to-model mapping is the rule shape shown in step 5 below. If th
 
 Older defaults put another Gemini model, then `gemini-4-neon-high`, in the panel seat. So in any settings file, a `gemini-4-neon-high` entry, or a `gemini-4-*` entry other than `gemini-4-neon-*`, in a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`) is an old default. Each one becomes `gemini-4-neon-xhigh`. A Gemini 4 Neon entry at any other level is the user's choice and stays. Tell the user which entries you replaced.
 
-A settings file without the `# defaults: 3` line comes from an older setup. That setup wrote a line for every role, so some of its values are old defaults, not choices. Before step 3, replace these values:
+A settings file without the `# defaults: 3` line comes from an older setup. That setup wrote a line for every role, so some of its values are old defaults, not choices. Before step 3, replace these values only for native defaults. Never replace a whole list containing an external entry. In Codex, confirm replacements for unavailable IDs before writing.
 
 - An `arena cross-judge pool` list of exactly one `claude-fable-*` entry, one `claude-opus-*` entry, and one `gemini-*` entry, in any order, takes the role's step 5 list. Fable and Opus are one vendor, so the Fable entry could judge only where the Opus entry also could.
 - A `# budget: unlimited` line becomes `large`, because no role runs above `xhigh`.
@@ -76,7 +76,11 @@ Outside Cursor, a settings file can still hold Cursor slugs that your tool can't
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Build the working table from the skill defaults, and on a re-run keep any role you changed by family, list, or alias (`inherit-parent`, `auto`). Families are the ones Phase A of the **arena** skill defines, so Fable is its own family. Each role has a target effort, which is its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Most defaults are at `xhigh`, and each budget label names where those land. Set the effort token of every real slug in the role, panel entries included, to the role's target. The effort token is the last token, or the one before a trailing `fast`. If the result is not a detected slug, use the same family's detected slug with the highest effort at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. So `medium` turns `claude-opus-5-5-xhigh-fast` into `claude-opus-5-5-high-fast` and `claude-opus-5-5-high-fast` into `claude-opus-5-5-medium-fast`, and `small` turns them into `claude-opus-5-5-medium-fast` and `claude-opus-5-5-low-fast`. Opus 5.5 always runs its `-fast` slug, so every Opus 5.5 value ends in `-fast`. Fable 5.2 and Gemini have no fast slug, so never write one. Gemini 4 Neon slugs run from `low` to `xhigh` with no `max` or `fast` slug, so its seat runs at `gemini-4-neon-xhigh`, its top slug. A Gemini 4 Neon entry in a panel role takes its own target, `xhigh` moved by the budget, so `large` keeps `gemini-4-neon-xhigh`, `medium` writes `gemini-4-neon-high`, and `small` writes `gemini-4-neon-medium`.
+**(b) Apply it.** Preserve the user's model choices, panel order and supported aliases on reruns. Compute each target from the step 5 default, never from the last adjusted effort. On the ladder `xhigh` > `high` > `medium` > `low`, keep the baseline for large, lower it one step for medium and two for small, stopping at low.
+
+- Panel baselines follow family regardless of seat position. Start at `high` except for Gemini 4 Neon at `xhigh`. For example, medium gives a custom Sonnet seat `medium` and Gemini 4 Neon `high`.
+- Pick the highest supported effort at or below target. If none fits, mark the entry as needing a choice. Leave aliases and models without effort controls unchanged.
+- For separate model and effort fields, including Codex and CLI routes, adjust only the effort. For Cursor slugs, change the effort token before any trailing `-fast`. Keep Opus 5.5 fast, Fable and Gemini without fast. Use only detected slugs of the same family.
 
 **(c) Show the roles and confirm.** Show every role with its model, marking any real slug not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below. Outside Codex, also offer `inherit-parent` and `auto` (both mean: this role runs on the parent chat model, which is how Auto users stay on Auto) as the options. Prefer your structured-question tool over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. Fable and the other Claude models are one vendor. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
 

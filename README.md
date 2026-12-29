@@ -67,7 +67,7 @@ claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:p
 
 new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
 
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus 5.5 at xhigh, and no role runs above xhigh. outside a review panel, fable 5.2 runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is fable 5.2 / opus 5.5 / gemini 4 neon. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
+that's it. the other skills are situational, and the mode skill uses them for you as needed. with Cursor defaults, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus 5.5 at xhigh, and no role runs above xhigh. outside a review panel, fable 5.2 runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is fable 5.2 / opus 5.5 / gemini 4 neon. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
 
 ## External models
 
@@ -86,9 +86,9 @@ The main harness sends the task to the selected CLI and checks its response and 
 
 ## Skill dependencies
 
-These skills don't call other pstack skills, so each one works alone:
+For individual installs, start with the skill you need. These skills can handle their core tasks directly:
 
-`unslop`, `bro`, `how`, `why`, `tdd`, `typescript-best-practices`, `arena`, `swarm`, `interrogate`, `reflect`, `show-me-your-work`, `figure-it-out`, `automate-me`, `correct`, `benchmark-checklist`, `in-your-own-words`, `sharpen`, `reframe`, `statechart`
+`unslop`, `bro`, `how`, `why`, `tdd`, `typescript-best-practices`, `swarm`, `reflect`, `show-me-your-work`, `figure-it-out`, `automate-me`, `correct`, `benchmark-checklist`, `in-your-own-words`, `sharpen`, `reframe`, `statechart`
 
 Some skills call other skills. Install these together:
 
@@ -96,6 +96,8 @@ Some skills call other skills. Install these together:
 |---|---|
 | `teach` | `how`, `why` |
 | `technical-writing` | `unslop` |
+| `arena` | `principle-separate-before-serializing-shared-state`, `principle-redesign-from-first-principles`, `principle-prove-it-works` |
+| `interrogate` | `in-your-own-words`, `arena` and its dependencies |
 | `architect` | `arena` |
 | `blast-radius` | `arena`, `how`, `why`, `unslop` |
 | `create-verification-skill` | `maintain-verification-skill` |
@@ -106,7 +108,7 @@ Some skills call other skills. Install these together:
 | `poteto-mode` | all `principle-*` skills and most of the other skills |
 | `poteto-help` | the skills you want help with |
 
-Skills that spawn subagents point to the Subagents section of `poteto-mode` to pick each subagent's effort. Without `poteto-mode`, they use the default effort.
+Install `poteto-mode` for [Codex delegation](./skills/poteto-mode/SKILL.md#subagents) and all `cli:` routes. Its references and scripts ship in the skill folder. A standalone install can use separate paths for dependencies.
 
 ## Usage
 
