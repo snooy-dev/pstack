@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Recall
 
+**Codex.** For native workers, resolve `swarm workers` from `~/.agents/pstack-models.md` against `list_agent_models`. For missing or unsupported defaults, select an eligible catalog ID. On every `spawn_agent`, pass explicit `model` and `reasoning_effort` as separate arguments. Use `fork_turns="none"` for overrides and supply a self-contained brief. If overrides are forbidden or no eligible ID resolves, skip the spawn and report it. Never omit `model`.
+
 **Before you start or resume work, you rebuild the user's recent working context and hand back a tight capsule of where things stand now and what to do next.**
 
 Keep it tight and on-topic. Read only what the in-scope threads need, then stop.

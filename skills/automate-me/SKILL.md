@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Automate me
 
+**Codex.** For native workers, resolve `swarm workers` from `~/.agents/pstack-models.md` against `list_agent_models`. For missing or unsupported defaults, select an eligible catalog ID. On every `spawn_agent`, pass explicit `model` and `reasoning_effort` as separate arguments. Use `fork_turns="none"` for overrides and supply a self-contained brief. If overrides are forbidden or no eligible ID resolves, skip the spawn and report it. Never omit `model`.
+
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
 This skill orchestrates three others: an inline mining pass (see step 1), your harness's skill-authoring skill (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.

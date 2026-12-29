@@ -75,8 +75,10 @@ In [`/setup-pstack`](./skills/setup-pstack/SKILL.md), choose an installed CLI fo
 
 ```text
 bug-fix: cli:agy:<model-id>
-arena runners: inherit-parent, cli:agy:<model-id>
+arena runners: <native-model-id> high, cli:agy:<model-id>
 ```
+
+In Codex, choose a native model ID and supported effort from the subagent catalog during `$setup-pstack`. Each native worker receives an explicit model and reasoning effort. If the host disallows model overrides, pstack skips the spawn.
 
 The main harness sends the task to the selected CLI and checks its response and work. Sign in directly with that CLI first. Existing choices stay local to the main harness unless you select an external route. See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for Codex, Claude Code and Antigravity commands and usage terms.
 

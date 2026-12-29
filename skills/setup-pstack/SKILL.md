@@ -13,6 +13,19 @@ Write pstack's model settings, one model per role:
 
 "The settings file" below means the file for your harness. In Claude Code, if that file is missing, read `~/.agents/pstack-models.md` instead, where older versions of this skill wrote it.
 
+## Codex native models
+
+For Codex these rules override the generic mapping, alias validation and file examples below. Keep `cli:` routes separate.
+
+- Use the current `list_agent_models` catalog for native roles and each panel seat. Map unavailable Cursor defaults to concrete supported IDs and efforts by role. Apply vendor restrictions when selecting a judge at runtime. If no judge qualifies, report the missing review and continue with the other roles.
+- Never substitute or offer `inherit-parent` or `auto`. On rerun, show existing aliases and unavailable IDs as unresolved and confirm explicit replacements with the user. Validate each ID and effort as a pair.
+- Write `<model> <effort>` per native entry. Replace the example alias and spawn comments with this instruction in the generated file:
+
+```text
+# Codex: pass model and reasoning_effort separately on every spawn_agent call.
+# Use fork_turns="none" for overrides and supply a self-contained brief. Never omit model.
+```
+
 ## External models in any harness
 
 For each role or panel entry, handle `cli:<harness>:<model> [effort]` before applying native rules. Read [External harnesses](../poteto-mode/references/external-harnesses.md) in the installed **poteto-mode** skill for syntax and execution. All native model mappings, migrations, validation and fallback rules below apply only to unprefixed entries.
@@ -28,7 +41,7 @@ pstack's defaults are Cursor slugs, such as `claude-opus-5-5-high-fast`. A slug 
 - Keep the family and the effort. A slug becomes the closest model of its family that your tool can run. Its effort token goes in your tool's effort setting. Drop what your tool can't set, such as `-fast`.
 - If your tool takes the model and the effort as separate fields, write the value as `<model> <effort>`. In Claude Code, the `Agent` tool takes a family alias (`opus`, `sonnet`, `haiku`, `fable`) as `model` and a level as `effort`, and it rejects a Cursor slug. So `claude-opus-5-5-xhigh-fast` is `opus xhigh`, `claude-opus-5-5-high-fast` is `opus high`, and `claude-fable-5-2-high` is `fable high`.
 - If your tool has no effort setting, write the model alone. The budget in step 3 leaves it as is.
-- A slug whose family your tool can't run, such as a `gemini-*` slug in Claude Code, becomes `inherit-parent`.
+- Outside Codex, a slug whose family your tool can't run, such as a `gemini-*` slug in Claude Code, becomes `inherit-parent`.
 
 The effort is the last token, so the budget in step 3 moves it as written. Where a step below says "slug", read it as a value in your tool's form. Compare a value with a default only after both are mapped. The rules about `-fast` slugs and Gemini levels apply only to Cursor slugs.
 
@@ -50,7 +63,7 @@ A settings file without the `# defaults: 3` line comes from an older setup. That
 - A `# budget: unlimited` line becomes `large`, because no role runs above `xhigh`.
 - If the settings file has no `# defaults: 2` line either, an old slug is one that matches `grok-*`. An old slug in `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, or `swarm workers` takes the role's step 5 default. In a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`), a list of exactly one `claude-opus-*` entry and one old slug, in either order, takes the role's step 5 list. In any other list, each old slug becomes `claude-opus-5-5-high-fast`.
 
-Every other value is the user's choice and stays, including an old slug in any other role and every `inherit-parent` or `auto` value. Tell the user which values you replaced.
+Except for Codex entries needing explicit replacement, every other value is the user's choice and stays, including an old slug in any other role and every `inherit-parent` or `auto` value. Tell the user which values you replaced.
 
 Outside Cursor, a settings file can still hold Cursor slugs that your tool can't run. After the replacements above, map each one with Model values outside Cursor. Tell the user which values you mapped.
 
@@ -64,11 +77,11 @@ Outside Cursor, a settings file can still hold Cursor slugs that your tool can't
 
 **(b) Apply it.** Build the working table from the skill defaults, and on a re-run keep any role you changed by family, list, or alias (`inherit-parent`, `auto`). Families are the ones Phase A of the **arena** skill defines, so Fable is its own family. Each role has a target effort, which is its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Most defaults are at `xhigh`, and each budget label names where those land. Set the effort token of every real slug in the role, panel entries included, to the role's target. The effort token is the last token, or the one before a trailing `fast`. If the result is not a detected slug, use the same family's detected slug with the highest effort at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. So `medium` turns `claude-opus-5-5-xhigh-fast` into `claude-opus-5-5-high-fast` and `claude-opus-5-5-high-fast` into `claude-opus-5-5-medium-fast`, and `small` turns them into `claude-opus-5-5-medium-fast` and `claude-opus-5-5-low-fast`. Opus 5.5 always runs its `-fast` slug, so every Opus 5.5 value ends in `-fast`. Fable 5.2 and Gemini have no fast slug, so never write one. Gemini 4 Neon slugs run from `low` to `xhigh` with no `max` or `fast` slug, so its seat runs at `gemini-4-neon-xhigh`, its top slug. A Gemini 4 Neon entry in a panel role takes its own target, `xhigh` moved by the budget, so `large` keeps `gemini-4-neon-xhigh`, `medium` writes `gemini-4-neon-high`, and `small` writes `gemini-4-neon-medium`.
 
-**(c) Show the roles and confirm.** Show every role with its model, marking any real slug not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model, which is how Auto users stay on Auto) as the options. Prefer your structured-question tool over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. Fable and the other Claude models are one vendor. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
+**(c) Show the roles and confirm.** Show every role with its model, marking any real slug not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below. Outside Codex, also offer `inherit-parent` and `auto` (both mean: this role runs on the parent chat model, which is how Auto users stay on Auto) as the options. Prefer your structured-question tool over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. Fable and the other Claude models are one vendor. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
 
 ### 4. Validate
 
-Every real slug written must be in the detected set and at `xhigh` or below. `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again. Outside Cursor, a real value passes when your subagent tool accepts its model and its effort, and the effort is at `xhigh` or below. A Cursor slug passes only if your tool accepts it.
+Every real slug written must be in the detected set and at `xhigh` or below. Outside Codex, `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again. Outside Cursor, a real value passes when your subagent tool accepts its model and its effort, and the effort is at `xhigh` or below. A Cursor slug passes only if your tool accepts it.
 
 ### 5. Write the rule
 

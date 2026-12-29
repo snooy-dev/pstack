@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Show me your work
 
+**Codex.** For native workers, resolve `arena cross-judge pool` from `~/.agents/pstack-models.md` against `list_agent_models`. For missing or unsupported defaults, select an eligible catalog ID. On every `spawn_agent`, pass explicit `model` and `reasoning_effort` as separate arguments. Use `fork_turns="none"` for overrides and supply a self-contained brief. If overrides are forbidden or no eligible ID resolves, skip the spawn and report it. Never omit `model`.
+
 Keep one canonical log.
 
 ## The format
