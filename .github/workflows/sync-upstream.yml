@@ -1,0 +1,32 @@
+name: Sync pstack upstream
+
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-pstack-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'snooy-dev/pstack' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Merge upstream or open a review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags https://github.com/backnotprop/pstack.git refs/heads/main
+          bash .github/sync-upstream.sh "$(git rev-parse FETCH_HEAD)"
