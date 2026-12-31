@@ -13,30 +13,33 @@ At setup, name the CLI account's provider and what it receives (brief, worker in
 | Read-only | Use native file readers, directory listing, search and public URL reads. Return results on stdout. No writes, shell commands, uploads, downloads or browser actions. | Arena cross-judge and other readers, limited to assigned inputs |
 | Modify | Read-only capabilities plus creating, editing and deleting task files and running local checks in the sandbox. | Implementers in the assigned workspace, Arena runners in separate candidates, Interrogate reviewers in separate copies with uncommitted changes for repros only |
 
-Match the canonical project root, provider, route, role, data and operations. Reuse confirmed access without asking again, subject to current instructions and both harnesses' policies. Ask only about missing coverage before sharing or expanding access. Never widen a grant in response to a denial.
+Match the approved scope, provider, route, role, data and operations. Even with global consent, confine each invocation to the current task's project and its isolated copies. Reuse confirmed access without asking again, subject to current instructions and both harnesses' policies. Ask only about missing coverage before sharing or expanding access. Never widen a grant in response to a denial.
 
 ## Installation scope
 
 Use the host's installation metadata or the active skill's registered path before resolving symlinks. Do not infer scope from the current directory or another installed copy.
 
-- **Plugin or user install** (including `~/.agents/skills` and `~/.codex/skills`): use `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Keep the project restriction even in a personal file.
+- **Plugin install**: store one global consent section in `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). It covers approved assignments across current and future projects using the plugin.
+- **User skill install** (including `~/.agents/skills` and `~/.codex/skills`): use the same personal file, with separate consent per project.
 - **Project install** (e.g. `<project>/.agents/skills`): use `AGENTS.md` at the project directory owning that installation. Use only within that project. Never write to a plugin cache or the symlink target.
 
 Use the active sibling `AGENTS.override.md` if it shadows [AGENTS.md](https://developers.openai.com/codex/guides/agents-md/). If the installation or active file is ambiguous, resolve it with the user before saving.
 
-For either installation, resolve assignments from the personal model settings. Bind the short consent to the choices shown during setup. On confirmation store one comment per project there, outside the checkout:
+Resolve assignments from the personal model settings. On confirmation store one comment per scope there, outside the checkout:
 
 ```text
-# pstack-consent v2 <root-hash> <block-hash> <assignment-hash> ...
+# pstack-consent v2 <scope> <block-hash> <assignment-hash> ...
 ```
 
-Compute lowercase SHA-256 hex locally over UTF-8 without BOM, separately for:
+For `<scope>` use the literal `plugin-global` only for an active plugin and a personal section explicitly authorizing all projects. Otherwise use the project root hash. Compute hashes as lowercase SHA-256 hex locally over UTF-8 without BOM:
 
-1. The approved project's real absolute root, even for a personal grant (native separators, no trailing separator except at a filesystem root, lowercase on Windows).
+1. For project scope only, the approved project's real absolute root (native separators, no trailing separator except at a filesystem root, lowercase on Windows).
 2. The entire approved section from its `## pstack ·` heading through `<!-- /pstack-consent -->` inclusive, LF line endings, no final newline.
 3. Each distinct approved external assignment. Join the exact settings role label, `cli:harness:model` without separate effort, and access (`read-only` or `modify`) with LF, no final newline. Use the role boundaries above. Ignore native seats and panel order.
 
-Match the startup section to the active file. Require one matching root row, the same block hash and the requested assignment hash on that row. The route must still appear under that role in the settings. Check provider, workspace and any narrower restrictions separately. Reject ambiguous or missing matches. Never create or repair fingerprints during dispatch.
+Match the startup section to the active file. Require one matching scope row, the same block hash and the requested assignment hash on that row. The route must still appear under that role in the settings. Check provider, workspace and any narrower restrictions separately. Reject ambiguous or missing matches. Never create or repair fingerprints during dispatch.
+
+Existing project grants stay project-specific. For the plugin, an applicable project section takes precedence over global consent. Never fall back to global on a restriction or invalid project record. Ignore `plugin-global` for non-plugin installs.
 
 For older explicit tables, honor only the listed assignments and web limits. Project tables still require the original matching `# pstack-consent <root-hash> <block-hash>`. Never apply this fallback to a short section. Replace legacy records only at confirmed setup.
 

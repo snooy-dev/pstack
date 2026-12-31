@@ -32,27 +32,29 @@ For each role or panel entry, handle `cli:<harness>:<model> [effort]` before app
 
 - **Detect (step 1).** Check the PATH for the other official CLIs (`agy`, `codex`, `claude`). Use `agy models` for Antigravity. For Codex and Claude use the installed CLI's model list or picker when available. If you cannot enumerate models, offer the installed CLI and ask for confirmed IDs and supported efforts only if selected. Do not launch a paid task to probe access.
 - **Choose (steps 2–4).** Offer confirmed external choices alongside native ones, labeled by CLI, model and effort. Explain that the selected CLI receives the task and uses its own account. Only use an external route by explicit choice. Preserve its CLI, exact ID and list position on reruns. Apply the role budget using the highest supported effort at or below the target, omitting effort for models without that control. If no level fits or a route is unavailable, ask for a choice before overwriting. Validate against that CLI's detected set.
-- **Confirm access (step 3c).** Show each external provider, route, role, access level and workspace once in the role table. Offer reusable consent for the [dispatch scope](../poteto-mode/references/external-harnesses.md#dispatch-scope) or per-task use. Offer public web research at both levels, including sites discovered during the task. Respect narrower or offline choices.
+- **Show access (step 3c).** Show each external provider, route, role, access level and workspace once in the role table. Offer public web research at both levels of the [dispatch scope](../poteto-mode/references/external-harnesses.md#dispatch-scope). Respect narrower or offline choices. Confirm data sharing separately in step 4a.
 - **Write (step 5).** Keep the full prefixed value, e.g. `cli:claude:sonnet high`. If any are present, include the comment `# cli: entries run via poteto-mode/references/external-harnesses.md. Never pass them to the native model tool.`
 
 ### Standing consent
 
-In Codex follow [Installation scope](../poteto-mode/references/external-harnesses.md#installation-scope) for the destination and project fingerprint. Show the user the resolved path, the complete proposed section and any fingerprint storage. A project file may be versioned and visible to teammates. Elsewhere use the harness's active instructions at the equivalent scope if supported.
+In Codex follow [Installation scope](../poteto-mode/references/external-harnesses.md#installation-scope) for the destination and fingerprint. Show the user the resolved path, the complete proposed section and any fingerprint storage. A project file may be versioned and visible to teammates. Elsewhere use the harness's active instructions at the equivalent scope if supported.
 
-Use one short section per project in the user's language. Keep the `## pstack ·` prefix and end marker. Use “this project” for a project install and the absolute project path in a personal file. Refer to the approved assignments in the personal settings without repeating the table. Replace the example scope with the user's choices.
+For a Codex plugin install, offer one global grant covering current and future projects. Use the example below and the `plugin-global` scope. Never upgrade a project grant without explicit approval. For direct skill installs keep one section per project and replace the opening paragraph with “For this project and its isolated copies, I authorize only assignments confirmed in my pstack settings.” Use the absolute project path instead of “this project” for a user install.
+
+Write in the user's language. Keep the `## pstack ·` prefix and end marker. Reflect the user's choices without repeating the role table.
 
 ```markdown
 ## pstack · External model consent
 
-For **`<project>`** and its isolated copies, I authorize only assignments confirmed in my pstack settings.
+Across **all current and future projects** using the pstack plugin, I authorize only assignments confirmed in my pstack settings. Limit each task to its project and isolated copies.
 
 - **Share** task instructions, scoped files and check results with <approved providers>. Exclude secrets, private data and unrelated projects.
-- **Access** read assigned files and research the public web. Only approved writers may create, edit or delete task files and run sandboxed checks.
+- **Access** read assigned files, search with public terms and read public pages discovered during work. Only approved writers may create, edit or delete task files and run sandboxed checks.
 
 <!-- /pstack-consent -->
 ```
 
-With explicit approval, update only this project's section and matching fingerprint. Preserve unrelated instructions and other projects' fingerprint comments across step 5 rewrites. Reuse unchanged approvals. Drop removed assignments, confirm additions or expansions, and remove the section and fingerprint on revocation. For per-task use leave instructions untouched. Report where to revoke and start a fresh session after changes.
+In step 5, update only the approved section and matching fingerprint. Preserve unrelated instructions and other scopes' fingerprint comments across settings rewrites. Drop removed assignments and remove both the section and fingerprint on confirmed revocation. Report any remaining grants and start a fresh session after changes.
 
 ## Model values outside Cursor
 
@@ -102,6 +104,19 @@ Outside Cursor, a settings file can still hold Cursor slugs that your tool can't
 ### 4. Validate
 
 Every real slug written must be in the detected set and at `xhigh` or below. Outside Codex, `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again. Outside Cursor, a real value passes when your subagent tool accepts its model and its effort, and the effort is at `xhigh` or below. A Cursor slug passes only if your tool accepts it.
+
+### 4a. Ask for external consent
+
+If no selected role or panel seat uses `cli:`, skip the prompt. Otherwise show the full localized [Standing consent](#standing-consent) preview and storage paths before writing. Include only selected providers and capabilities. Omit the writer clause for read-only setups and web access for offline setups. Explain how to revoke through setup.
+
+Whenever a selected assignment lacks matching consent, ask separately: “How should pstack use the selected external harnesses?” Use a structured question when available. Offer these choices in the user's language:
+
+- **Allow across all projects** (plugin) or **Allow for this project** (direct install). Save the displayed section and fingerprint with the selected routes.
+- **Ask for each task**. Save the routes without granting standing access. If an existing approval would still apply, show its scope and obtain explicit confirmation to revoke it before switching.
+- **Change external assignments**. Return to step 3c to change or remove routes, then validate again.
+- **Cancel setup**. Leave all files unchanged.
+
+Wait for an explicit choice. Role confirmation, a preselected option or silence grants nothing. Never send project data during setup. On an unchanged rerun show the current approval and reuse it without asking again unless the user wants to change or revoke it.
 
 ### 5. Write the rule
 

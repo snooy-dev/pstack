@@ -82,7 +82,9 @@ interrogate reviewers: <native-model-id> high, cli:agy:gemini-helium-high
 
 In Codex, choose a native model ID and supported effort from the subagent catalog during `$setup-pstack`. Each native worker receives an explicit model and reasoning effort. If the host disallows model overrides, pstack skips the spawn.
 
-Sign in directly with the selected CLI. In Codex, `$setup-pstack` shows the external assignments once and saves a short consent section in your personal `AGENTS.md` for plugin and user installs, or the project's `AGENTS.md` for a project install. Setup shows the active file, including any override, before writing. Fingerprints in your personal model settings bind consent to the approved assignments. To revoke, use `$setup-pstack` to remove the project's local fingerprint and consent section, then start a new session.
+Sign in directly with the selected CLI. In Codex, `$setup-pstack` shows the external assignments and active instructions file before saving consent. **Plugin installs** can save one global approval in your personal `AGENTS.md` for all current and future projects. Each task stays within its own project and isolated copies. Existing project approvals remain local unless you explicitly approve global use.
+
+Direct skill installs keep separate approvals per project in your personal `AGENTS.md` for user installs or the project's `AGENTS.md` for project installs. Fingerprints in your personal model settings bind consent to approved assignments. To revoke, use `$setup-pstack` to remove the selected scope's fingerprint and consent section, then start a new session.
 
 **Read-only** allows file lookup and public web research, including sources discovered during review. **Modify** adds file creation, editing, deletion and sandboxed local checks. The lead can read and verify pages the worker cannot open directly. Host and CLI permission checks still apply.
 
