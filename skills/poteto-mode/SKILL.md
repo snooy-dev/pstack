@@ -17,7 +17,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a Task subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
+- Starting a Task subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`. For a [text or selected-file review](references/external-harnesses.md#choose-the-scope), give a self-contained brief without the kickoff or installation paths.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -85,7 +85,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 Check delegation permission first. If a brief forbids delegation, work directly. In Codex, read the relevant role in `~/.agents/pstack-models.md`. Check each seat separately, including retries and verification.
 
-- **External entries.** Use [External harnesses](references/external-harnesses.md) for every `cli:` worker before native mapping or fallback. Give it the same role, worktree, checks and reporting duties as a native worker. Launch independent seats together, collect each result and use its session ID for follow-ups that need context. A model setting alone does not authorize sharing private transcripts or expanding access.
+- **External entries.** Use [External harnesses](references/external-harnesses.md#before-dispatch) for every `cli:` worker before native mapping or fallback. Match access to the assignment. A project reviewer can follow dependencies throughout an authorized worktree. A standalone reviewer of selected material gets only that material. Launch independent seats together and check each result. A model setting alone does not authorize sharing private transcripts or expanding access.
 - **Native entries.** Use the host's subagent tool and supported parameters. The Codex rules below take precedence over generic model and fallback examples in all routed skills.
 
 **Codex native spawns.**

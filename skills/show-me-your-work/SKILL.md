@@ -66,14 +66,16 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Cross-model review of the trail
 
-Before handing back, spawn a subagent on another vendor's model than the one that did the work. Self-review is not a substitute. The subagent reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+Check access when planning the run. For an external reviewer, choose an eligible vendor from the configured `arena cross-judge pool` and follow [External harnesses](../poteto-mode/references/external-harnesses.md#before-dispatch). Keep the private session directory local. If only a summary or selected evidence can be shared, label the result **limited review** and report the transcript audit as incomplete. If no eligible reviewer can read the required evidence, report the blocker. Keep the audit status separate from independent execution checks and the [Shipping verdict](../poteto-mode/playbooks/shipping.md).
+
+For a full review, assign a model from a different vendor than the one that did the work. When authorized, have it compare the decision trail with this run's transcript before handoff. Self-review cannot complete this step. Follow the Subagents section of **poteto-mode** for reasoning effort. Ask the reviewer to flag these risks in the evidence it can inspect.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.
 - Choices that look risky in hindsight (premature, scope-creeping, papering over a symptom).
 - Gaps the user would otherwise miss on a casual skim.
 
-Every reply for a run that produced a trail ends with an "Attention" section. Lead with the reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments. "No flags" is a valid value. The model name is not.
+End a run that produced a trail with an "Attention" section. Give the review status and confirmed reviewer model, then list flags pointing to specific rows or moments. Use "No flags" only for a completed review.
 
 ## Reviewing the trail
 

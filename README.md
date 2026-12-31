@@ -80,7 +80,7 @@ arena runners: <native-model> high, cli:agy:<agy-model>, cli:claude:<claude-mode
 
 In Codex, choose a native model ID and supported effort from the subagent catalog during `$setup-pstack`. Each native worker receives an explicit model and reasoning effort. If the host disallows model overrides, pstack skips the spawn.
 
-The [worker runner](./skills/poteto-mode/scripts/run-external.py) starts each assignment in its own CLI session. Reviewers default to read-only. Authorized developers can edit files, run checks and fix failures. The caller collects each report and can continue the same worker by session ID.
+The [worker runner](./skills/poteto-mode/scripts/run-external.py) starts each assignment in its own CLI session. Reviewers default to file reads. Authorized developers can edit files, run checks and fix failures. For local agy, [choose the scope](./skills/poteto-mode/references/external-harnesses.md#choose-the-scope) with `--text-only`, repeated `--file` options or a full worktree. For project discovery, use [`--read-only-shell`](./docs/harness/antigravity.md#sandboxed-shell-discovery) on a verified sandbox host or `--file-index` without shell commands.
 
 See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for the shared commands, permissions and usage terms, and [Antigravity](./docs/harness/antigravity.md#calling-agy-from-another-agent) for its session rules.
 
