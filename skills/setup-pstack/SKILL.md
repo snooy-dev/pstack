@@ -32,7 +32,27 @@ For each role or panel entry, handle `cli:<harness>:<model> [effort]` before app
 
 - **Detect (step 1).** Check the PATH for the other official CLIs (`agy`, `codex`, `claude`). Use `agy models` for Antigravity. For Codex and Claude use the installed CLI's model list or picker when available. If you cannot enumerate models, offer the installed CLI and ask for confirmed IDs and supported efforts only if selected. Do not launch a paid task to probe access.
 - **Choose (steps 2–4).** Offer confirmed external choices alongside native ones, labeled by CLI, model and effort. Explain that the selected CLI receives the task and uses its own account. Only use an external route by explicit choice. Preserve its CLI, exact ID and list position on reruns. Apply the role budget using the highest supported effort at or below the target, omitting effort for models without that control. If no level fits or a route is unavailable, ask for a choice before overwriting. Validate against that CLI's detected set.
+- **Confirm access (step 3c).** Show each external provider, route, role, access level and workspace once in the role table. Offer reusable consent for the [dispatch scope](../poteto-mode/references/external-harnesses.md#dispatch-scope) or per-task use. Offer public web research at both levels, including sites discovered during the task. Respect narrower or offline choices.
 - **Write (step 5).** Keep the full prefixed value, e.g. `cli:claude:sonnet high`. If any are present, include the comment `# cli: entries run via poteto-mode/references/external-harnesses.md. Never pass them to the native model tool.`
+
+### Standing consent
+
+In Codex follow [Installation scope](../poteto-mode/references/external-harnesses.md#installation-scope) for the destination and project fingerprint. Show the user the resolved path, the complete proposed section and any fingerprint storage. A project file may be versioned and visible to teammates. Elsewhere use the harness's active instructions at the equivalent scope if supported.
+
+Use one short section per project in the user's language. Keep the `## pstack ·` prefix and end marker. Use “this project” for a project install and the absolute project path in a personal file. Refer to the approved assignments in the personal settings without repeating the table. Replace the example scope with the user's choices.
+
+```markdown
+## pstack · External model consent
+
+For **`<project>`** and its isolated copies, I authorize only assignments confirmed in my pstack settings.
+
+- **Share** task instructions, scoped files and check results with <approved providers>. Exclude secrets, private data and unrelated projects.
+- **Access** read assigned files and research the public web. Only approved writers may create, edit or delete task files and run sandboxed checks.
+
+<!-- /pstack-consent -->
+```
+
+With explicit approval, update only this project's section and matching fingerprint. Preserve unrelated instructions and other projects' fingerprint comments across step 5 rewrites. Reuse unchanged approvals. Drop removed assignments, confirm additions or expansions, and remove the section and fingerprint on revocation. For per-task use leave instructions untouched. Report where to revoke and start a fresh session after changes.
 
 ## Model values outside Cursor
 

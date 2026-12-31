@@ -83,7 +83,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**External roles.** Before native model mapping, spawning or fallback, check each selected value, including verification workers. For `cli:` entries follow [External harnesses](references/external-harnesses.md) in place of the native call. This also applies when the host has no subagent tool. If your own brief forbids delegation, perform the assigned work directly.
+**External roles.** Before native model mapping, spawning or fallback, check each selected value, including verification workers. For `cli:` entries or an explicit CLI and model for this task, the lead runs [External harnesses](references/external-harnesses.md) in place of the native call. A task override leaves saved settings intact. This also applies when the host has no subagent tool. If your own brief forbids delegation, perform the assigned work directly.
 
 **Codex native spawns.** Apply these rules before every `spawn_agent`, including retries, routed skills, verification and individual panel seats. They override the generic fallback rules below.
 

@@ -71,16 +71,22 @@ that's it. the other skills are situational, and the mode skill uses them for yo
 
 ## External models
 
-In [`/setup-pstack`](./skills/setup-pstack/SKILL.md), choose an installed CLI for any role or panel seat. For example, in Codex, select Antigravity for bug fixes and keep a native runner alongside it in Arena. Replace `<model-id>` with an ID from `agy models`.
+In [`/setup-pstack`](./skills/setup-pstack/SKILL.md), choose an installed CLI for any role or panel seat. For example, in Codex, select Antigravity for bug fixes and keep a native runner alongside it in Arena. Use the exact ID from `agy models`, including any effort suffix.
 
 ```text
-bug-fix: cli:agy:<model-id>
-arena runners: <native-model-id> high, cli:agy:<model-id>
+bug-fix: cli:agy:gemini-helium-high
+arena runners: <native-model-id> high, cli:agy:gemini-helium-high
+arena cross-judge pool: cli:agy:gemini-helium-high
+interrogate reviewers: <native-model-id> high, cli:agy:gemini-helium-high
 ```
 
 In Codex, choose a native model ID and supported effort from the subagent catalog during `$setup-pstack`. Each native worker receives an explicit model and reasoning effort. If the host disallows model overrides, pstack skips the spawn.
 
-The main harness sends the task to the selected CLI and checks its response and work. Sign in directly with that CLI first. Existing choices stay local to the main harness unless you select an external route. See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for Codex, Claude Code and Antigravity commands and usage terms.
+Sign in directly with the selected CLI. In Codex, `$setup-pstack` shows the external assignments once and saves a short consent section in your personal `AGENTS.md` for plugin and user installs, or the project's `AGENTS.md` for a project install. Setup shows the active file, including any override, before writing. Fingerprints in your personal model settings bind consent to the approved assignments. To revoke, use `$setup-pstack` to remove the project's local fingerprint and consent section, then start a new session.
+
+**Read-only** allows file lookup and public web research, including sources discovered during review. **Modify** adds file creation, editing, deletion and sandboxed local checks. The lead can read and verify pages the worker cannot open directly. Host and CLI permission checks still apply.
+
+Start a new Codex chat with `$poteto-mode` and your task. The lead runs the CLI and checks its work. See [external harnesses](./skills/poteto-mode/references/external-harnesses.md) for role permissions, commands and usage terms.
 
 ## Skill dependencies
 
