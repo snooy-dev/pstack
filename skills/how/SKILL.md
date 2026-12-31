@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # How
 
+Before delegating in Codex, follow [Subagents](../poteto-mode/SKILL.md#subagents) for `judgment and prose`.
+
 Explore the codebase to answer "how does X work?" questions.
 
 If the scope is ambiguous, state your interpretation and explore. The user can redirect.

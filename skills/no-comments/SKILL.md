@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # No comments
 
+Before delegating in Codex, follow [Subagents](../poteto-mode/SKILL.md#subagents) for `judgment and prose`.
+
 Spawn Comment Sicko. Act on accepted findings.
 
 Defer to Comment Sicko's fresh perspective.

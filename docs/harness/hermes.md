@@ -2,7 +2,7 @@
 
 pstack skills use Cursor names. In [Hermes Agent](https://github.com/NousResearch/hermes-agent), read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means the folder that holds `skills/` and `docs/`. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
 
-Install a skill from this repo with `hermes skills install backnotprop/pstack/<name>`, one name per skill. To run the whole repo from a clone instead, add its `skills/` folder to `skills.external_dirs` in `config.yaml` and Hermes loads every skill in place.
+Install a skill from this repo with `hermes skills install snooy-dev/pstack/<name>`, one name per skill. To run the whole repo from a clone instead, add its `skills/` folder to `skills.external_dirs` in `config.yaml` and Hermes loads every skill in place.
 
 Hermes ignores `disable-model-invocation: true`, so each installed pstack skill sits in the always-injected skill index and Hermes may route to it on its own. Install the skills you want rather than all of them, turn the rest off with `hermes skills config`, and raise `skills.index_desc_limit` (default 60) if pstack's descriptions clip mid-sentence.
 
@@ -49,6 +49,8 @@ Four Hermes limits change what a fan-out means, so read them before `swarm`, `ar
 | `auto` or `inherit-parent` | The default. Spawn without naming a model. |
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`, the path pstack already uses for other harnesses. Hermes does not load it into the session, so read it when a skill needs a role's model. |
 | A role value `<model> <effort>` | A Hermes model id, such as `claude-opus-5-5[1m]`, or `inherit-parent` when no route is configured. |
+
+Handle `cli:` entries per [External harnesses](../../skills/poteto-mode/references/external-harnesses.md). The model mappings and detection overrides here apply only to native entries.
 
 ## setup-pstack
 
